@@ -724,8 +724,7 @@ static class ShellOps
     /// <summary>Explorer's "Copy as path" (Ctrl+Shift+C): the items' full paths in quotes, one per line.</summary>
     public static void CopyAsPath(IEnumerable<string> names)
     {
-        var text = string.Join("
-", names.Select(n => "\"" + n + "\""));
+        var text = string.Join(Environment.NewLine, names.Select(n => "\"" + n + "\""));
         try { Clipboard.SetText(text); }
         catch (ExternalException ex) { Log.Error(ex); } // the clipboard is held by another program
     }
