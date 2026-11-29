@@ -5,6 +5,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 ## [Unreleased]
 
+## [1.2.2] - 2026-11-29
+
 ### Fixed
 - The Recycle Bin's icon on the desktop Shelves draws, and in shelves, now changes when the bin is emptied or filled.
 
