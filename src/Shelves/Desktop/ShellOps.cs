@@ -721,6 +721,16 @@ static class ShellOps
         finally { Marshal.ReleaseComObject(obj); }
     }
 
+    /// <summary>True when every Recycle Bin is empty, false when any holds something, null if Windows cannot tell.</summary>
+    public static bool? RecycleBinEmpty()
+    {
+        var q = new SHQUERYRBINFO { cbSize = Marshal.SizeOf<SHQUERYRBINFO>() };
+        return SHQueryRecycleBin(null, ref q) == 0 ? q.i64NumItems == 0 : null;
+    }
+
+    [StructLayout(LayoutKind.Sequential)] struct SHQUERYRBINFO { public int cbSize; public long i64Size, i64NumItems; }
+    [DllImport("shell32.dll", CharSet = CharSet.Unicode)] static extern int SHQueryRecycleBin(string? root, ref SHQUERYRBINFO info);
+
     /// <summary>Explorer's "Copy as path" (Ctrl+Shift+C): the items' full paths in quotes, one per line.</summary>
     public static void CopyAsPath(IEnumerable<string> names)
     {

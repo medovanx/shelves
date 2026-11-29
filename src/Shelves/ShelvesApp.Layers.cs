@@ -377,6 +377,25 @@ sealed partial class ShelvesApp
     /// <summary>Positions being kept after a desktop-menu command (see <see cref="KeepPositions"/>), or null.</summary>
     Dictionary<string, Pt>? kept;
 
+    const string RecycleBin = "::{645FF040-5081-101B-9F08-00AA002F954E}";
+    bool? binEmpty;
+
+    /// <summary>
+    /// The Recycle Bin's icon shows whether it is empty, but it is not a file, so no folder watcher sees it change.
+    /// Asked each second; when it turns empty or full, its icon is read again and redrawn.
+    /// </summary>
+    void CheckRecycleBin()
+    {
+        var empty = ShellOps.RecycleBinEmpty();
+        if (empty == null || empty == binEmpty) return;
+        bool first = binEmpty == null;
+        binEmpty = empty;
+        if (first) return;
+        IconCache.Forget(RecycleBin);
+        foreach (var l in Layers) l.RenderAll();
+        foreach (var w in Windows) w.Repaint();
+    }
+
     public Dictionary<string, Pt> VisiblePositions()
     {
         var shelved = new HashSet<string>(Layout.AllShelved(), StringComparer.OrdinalIgnoreCase);

@@ -274,6 +274,7 @@ sealed partial class ShelvesApp : ApplicationContext
     void Tick()
     {
         if (!View.Attached) { if (!exiting) Attach(); return; }
+        CheckRecycleBin();
         // "Align icons to grid" turned on from the desktop's menu: Shelves takes it over (see TakeOverGrid).
         if (TakeOverGrid()) { Keeper.Sync(); Keeper.SnapVisible(); }
         if (Keeper.Check() && Settings.AlignToGrid) Keeper.SnapVisible();
