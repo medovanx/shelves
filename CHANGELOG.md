@@ -5,6 +5,9 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 ## [Unreleased]
 
+### Added
+- Ctrl+Shift+C copies the selected icons' paths, as Explorer's "Copy as path" does (on the desktop Shelves draws and in shelves).
+
 ## [1.2.0] - 2026-11-21
 
 ### Added

@@ -721,6 +721,15 @@ static class ShellOps
         finally { Marshal.ReleaseComObject(obj); }
     }
 
+    /// <summary>Explorer's "Copy as path" (Ctrl+Shift+C): the items' full paths in quotes, one per line.</summary>
+    public static void CopyAsPath(IEnumerable<string> names)
+    {
+        var text = string.Join("
+", names.Select(n => "\"" + n + "\""));
+        try { Clipboard.SetText(text); }
+        catch (ExternalException ex) { Log.Error(ex); } // the clipboard is held by another program
+    }
+
     /// <summary>The name as Explorer puts it in its rename box (with the extension when it shows extensions).</summary>
     public static string EditName(string parsingName, string fallback)
     {

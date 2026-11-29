@@ -179,6 +179,9 @@ sealed partial class ShelfWindow
             case Keys.Delete:
                 DeleteSelected();
                 break;
+            case Keys.C when e.Control && e.Shift:
+                if (SelectedNames() is { Count: > 0 } paths) ShellOps.CopyAsPath(paths);
+                break;
             case Keys.A when e.Control:
                 selected.UnionWith(items.Select(i => i.Name));
                 Apply();

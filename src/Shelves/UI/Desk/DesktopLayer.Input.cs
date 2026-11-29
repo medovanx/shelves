@@ -383,6 +383,10 @@ sealed partial class DesktopLayer
             case Keys.A when e.Control:
                 foreach (var l in app.Layers) l.SelectAll();
                 break;
+            case Keys.C when e.Control && e.Shift:
+                // Copy as path, as in Explorer: each full path in quotes, one per line.
+                if (names.Count > 0) { app.ClearCut(); ShellOps.CopyAsPath(names); }
+                break;
             case Keys.C when e.Control:
                 app.ClearCut();
                 Verb(names, "copy", false);
