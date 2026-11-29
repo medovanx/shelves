@@ -377,7 +377,6 @@ sealed partial class ShelvesApp
     /// <summary>Positions being kept after a desktop-menu command (see <see cref="KeepPositions"/>), or null.</summary>
     Dictionary<string, Pt>? kept;
 
-    const string RecycleBin = "::{645FF040-5081-101B-9F08-00AA002F954E}";
     bool? binEmpty;
 
     /// <summary>
@@ -391,7 +390,7 @@ sealed partial class ShelvesApp
         bool first = binEmpty == null;
         binEmpty = empty;
         if (first) return;
-        IconCache.Forget(RecycleBin);
+        IconCache.Forget(ShellOps.RecycleBinName);
         foreach (var l in Layers) l.RenderAll();
         foreach (var w in Windows) w.Repaint();
     }

@@ -721,6 +721,38 @@ static class ShellOps
         finally { Marshal.ReleaseComObject(obj); }
     }
 
+    public const string RecycleBinName = "::{645FF040-5081-101B-9F08-00AA002F954E}";
+
+    /// <summary>
+    /// The Recycle Bin's icon for its real state. Windows keeps the icon to show in the registry and only Explorer
+    /// keeps that entry current; it can be left on "full" with the bin empty, so the bin itself is asked instead and
+    /// the matching icon (the "empty" or "full" entry beside it) is loaded.
+    /// </summary>
+    static Bitmap? RecycleBinIcon(int px)
+    {
+        if (RecycleBinEmpty() is not { } empty) return null;
+        string? loc = null;
+        foreach (var root in new[] { Microsoft.Win32.Registry.CurrentUser, Microsoft.Win32.Registry.ClassesRoot })
+        {
+            var path = root == Microsoft.Win32.Registry.CurrentUser
+                ? @"Software\Microsoft\Windows\CurrentVersion\Explorer\CLSID\{645FF040-5081-101B-9F08-00AA002F954E}\DefaultIcon"
+                : @"CLSID\{645FF040-5081-101B-9F08-00AA002F954E}\DefaultIcon";
+            using var k = root.OpenSubKey(path);
+            if (k?.GetValue(empty ? "Empty" : "Full") is string v && v.Length > 0) { loc = v; break; }
+        }
+        if (loc == null) return null;
+        string file = Environment.ExpandEnvironmentVariables(loc.Trim('"'));
+        int index = 0, comma = file.LastIndexOf(',');
+        if (comma > 1 && int.TryParse(file[(comma + 1)..].Trim(), out var ix)) { index = ix; file = file[..comma].Trim('"', ' '); }
+        if (SHDefExtractIcon(file, index, 0, out var big, out _, (uint)px) != 0 || big == IntPtr.Zero) return null;
+        try
+        {
+            using var ic = System.Drawing.Icon.FromHandle(big);
+            return ic.ToBitmap();
+        }
+        finally { DestroyIcon(big); }
+    }
+
     /// <summary>True when every Recycle Bin is empty, false when any holds something, null if Windows cannot tell.</summary>
     public static bool? RecycleBinEmpty()
     {
@@ -773,6 +805,7 @@ static class ShellOps
     /// <summary>The item's icon or thumbnail at <paramref name="px"/> pixels, as Explorer would draw it, or null.</summary>
     public static Bitmap? Icon(string parsingName, int px)
     {
+        if (string.Equals(parsingName, RecycleBinName, StringComparison.OrdinalIgnoreCase) && RecycleBinIcon(px) is { } bin) return bin;
         try
         {
             Guid iid = Shell32.IID_IShellItemImageFactory;
