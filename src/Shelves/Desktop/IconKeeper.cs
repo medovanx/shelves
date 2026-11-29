@@ -57,7 +57,7 @@ sealed class IconKeeper(DesktopView view, Func<Layout> layout)
             {
                 // Out of every shelf but still hidden (a shelf was deleted while Explorer was busy, or Shelves
                 // stopped mid-way): bring it home.
-                var to = l.Home.TryGetValue(it.Name, out var h) && !taken.Contains(h) && OnScreen(h) ? h : FreeSpot(taken);
+                var to = l.Home.TryGetValue(it.Name, out var h) && !Occupied(taken, h) && OnScreen(h) ? h : FreeSpot(taken);
                 view.Move(it.Index, to);
                 taken.Add(to);
                 homes |= l.Home.Remove(it.Name);
@@ -203,7 +203,7 @@ sealed class IconKeeper(DesktopView view, Func<Layout> layout)
         var it = items.FirstOrDefault(i => string.Equals(i.Name, name, StringComparison.OrdinalIgnoreCase));
         if (it == null) { if (l.Home.Remove(name)) HomesChanged?.Invoke(); return; }
         var taken = items.Where(i => !DesktopView.IsParked(i.Pos)).Select(i => i.Pos).ToList();
-        var to = listViewPos ?? (l.Home.TryGetValue(name, out var h) && !taken.Contains(h) && OnScreen(h) ? h : FreeSpot(taken));
+        var to = listViewPos ?? (l.Home.TryGetValue(name, out var h) && !Occupied(taken, h) && OnScreen(h) ? h : FreeSpot(taken));
         view.Move(it.Index, to);
         view.SaveState();
         l.Home.Remove(name);
@@ -220,10 +220,13 @@ sealed class IconKeeper(DesktopView view, Func<Layout> layout)
         var taken = items.Where(i => !DesktopView.IsParked(i.Pos)).Select(i => i.Pos).ToList();
         foreach (var it in items.Where(i => DesktopView.IsParked(i.Pos)))
         {
-            var to = l.Home.TryGetValue(it.Name, out var h) && !taken.Contains(h) && OnScreen(h) ? h : FreeSpot(taken);
+            // A home that another icon now sits in (even a few pixels off it) is not free: putting the icon there
+            // would stack two icons, and Windows' grid would then push the visible one aside.
+            var to = l.Home.TryGetValue(it.Name, out var h) && !Occupied(taken, h) && OnScreen(h) ? h : FreeSpot(taken);
             view.Move(it.Index, to);
             taken.Add(to);
         }
+        view.SaveState();
         lastParked = 0;
     }
 
@@ -311,6 +314,13 @@ sealed class IconKeeper(DesktopView view, Func<Layout> layout)
         var sp = view.Spacing;
         var r = new Rectangle(o.X + p.X, o.Y + p.Y, sp.Width, sp.Height);
         return Screen.AllScreens.Any(s => s.WorkingArea.Contains(r.X + r.Width / 2, r.Y + r.Height / 2));
+    }
+
+    /// <summary>True when an icon in <paramref name="taken"/> sits in the same cell as <paramref name="p"/>.</summary>
+    bool Occupied(List<Pt> taken, Pt p)
+    {
+        var sp = view.Spacing;
+        return taken.Any(t => Math.Abs(t.X - p.X) < sp.Width / 2 && Math.Abs(t.Y - p.Y) < sp.Height / 2);
     }
 
     /// <summary>The first grid cell (column by column from the top-left, like Explorer) with no visible icon in it.</summary>
