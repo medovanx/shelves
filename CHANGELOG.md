@@ -5,6 +5,11 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 ## [Unreleased]
 
+## [1.2.1] - 2026-11-29
+
+### Fixed
+- Exiting or restarting Shelves could push visible desktop icons into other cells: a hidden icon went back to its old spot even when another icon now sat there, and Windows' grid then moved one of them aside. A spot counts as taken whenever any icon is in that cell.
+
 ### Added
 - Ctrl+Shift+C copies the selected icons' paths, as Explorer's "Copy as path" does (on the desktop Shelves draws and in shelves).
 
