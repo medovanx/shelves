@@ -1,4 +1,4 @@
-using Shelves.UI.Desk;
+﻿using Shelves.UI.Desk;
 
 namespace Shelves;
 
@@ -35,7 +35,7 @@ sealed partial class ShelvesApp
             if (Layers.Count == 0) return;
             foreach (var l in Layers) { l.Close(); l.Dispose(); }
             Layers.Clear();
-            if (View.Attached && !hiddenAll) Native.ShowWindow(View.ListView, 5 /* SW_SHOWNA */);
+            if (View.Attached && !hiddenAll) ShowExplorerList(true);
             return;
         }
         var screens = Screen.AllScreens;
@@ -64,7 +64,22 @@ sealed partial class ShelvesApp
 
     void HideExplorerIcons()
     {
-        if (View.Attached && Native.IsWindowVisible(View.ListView)) Native.ShowWindow(View.ListView, 0);
+        if (View.Attached && Native.IsWindowVisible(View.ListView)) ShowExplorerList(false);
+        // The view around the list draws the wallpaper, so it always stays shown (a crash of an older build may
+        // have left it hidden).
+        if (View.Attached && View.DefView != IntPtr.Zero && !Native.IsWindowVisible(View.DefView)) Native.ShowWindow(View.DefView, 5);
+    }
+
+    void ShowExplorerList(bool show) => Native.ShowWindow(View.ListView, show ? 5 /* SW_SHOWNA */ : 0);
+
+    /// <summary>
+    /// Has Explorer's desktop view paint itself again. With its icon list hidden, a game that changes the display
+    /// mode can leave its last picture in the view until something repaints it.
+    /// </summary>
+    void RepaintDesktop()
+    {
+        if (View.Attached && View.DefView != IntPtr.Zero)
+            Native.RedrawWindow(View.DefView, IntPtr.Zero, IntPtr.Zero, 0x1 /* RDW_INVALIDATE */ | 0x4 /* RDW_ERASE */ | 0x80 /* RDW_ALLCHILDREN */ | 0x100 /* RDW_UPDATENOW */);
     }
 
     /// <summary>The layer mode part of the one-second tick: keep Explorer's list hidden and follow its changes.</summary>
@@ -312,6 +327,28 @@ sealed partial class ShelvesApp
         foreach (var l in Layers) l.RedrawScreenRects(old);
     }
 
+    /// <summary>
+    /// The desktop icon that takes drops (a folder, the Recycle Bin, a program) under a screen point, other than
+    /// the dragged ones, or null: from the icons Shelves draws, or from Explorer's own list when it draws them.
+    /// </summary>
+    public string? DropTargetAt(Point screen, IEnumerable<string> dragged)
+    {
+        if (LayerAt(screen) is { } layer) return layer.DropTargetAt(layer.ToClient(screen), dragged);
+        if (!View.Attached || LayerMode) return null;
+        int index = View.HitTest(screen);
+        if (index < 0) return null;
+        var name = View.Items().FirstOrDefault(i => i.Index == index)?.Name;
+        if (name == null || dragged.Contains(name, StringComparer.OrdinalIgnoreCase)) return null;
+        return IsDropTarget(name) ? name : null;
+    }
+
+    /// <summary>Lights up the drop-target icon under a shelf's drag (on the desktop Shelves draws), or nothing.</summary>
+    public void ShowDropTargetAt(Point screen, IEnumerable<string> dragged)
+    {
+        var over = LayerAt(screen);
+        foreach (var l in Layers) l.ShowDropTarget(l == over ? l.DropTargetAt(l.ToClient(screen), dragged) : null);
+    }
+
     /// <summary>Our icons dropped onto a folder, the Recycle Bin or a program: the shell does what Explorer would.</summary>
     public void DropOnItem(IntPtr hwnd, List<string> names, string target, Point at, Keys mods)
     {
@@ -327,10 +364,49 @@ sealed partial class ShelvesApp
         {
             dt.DragEnter(data, keys, p, ref effect);
             if (effect == 0) { dt.DragLeave(); return; }
+            // A real drag reports a move over the target before the drop; some targets decide only then.
+            effect = 7;
+            dt.DragOver(keys, p, ref effect);
+            if (effect == 0) { dt.DragLeave(); return; }
             dt.Drop(data, keys & ~1u, p, ref effect);
         }
         catch (System.Runtime.InteropServices.COMException ex) { Log.Error(ex); }
         CheckSoon();
+    }
+
+    string? tipKey;
+    (string? format, string? name) tipText;
+
+    /// <summary>
+    /// What a drop of our icons on a target would do, worded as Windows words it beside a drag ("Move to Recycle
+    /// Bin", "Copy to Photos", "Open with Paint"), or nulls when there is no target. The shell's own drop target
+    /// is asked, so it matches what the drop will do; the answer is kept until the target or keys change.
+    /// </summary>
+    public (string? format, string? name) DropTip(IntPtr hwnd, List<string> names, string? target, Keys mods)
+    {
+        if (target == null) { tipKey = null; return (null, null); }
+        mods &= Keys.Control | Keys.Shift | Keys.Alt;
+        string key = target + "|" + mods + "|" + string.Join("|", names);
+        if (key == tipKey) return tipText;
+        tipKey = key;
+        tipText = (null, null);
+        using var group = ItemGroup.FromDesktop(View, names);
+        if (group == null) return tipText;
+        var data = ShellOps.DataObject(hwnd, group);
+        var dt = ShellOps.DropTarget(hwnd, target);
+        if (data == null || dt == null) return tipText;
+        uint keys = 1 | ((mods & Keys.Control) != 0 ? 8u : 0) | ((mods & Keys.Shift) != 0 ? 4u : 0) | ((mods & Keys.Alt) != 0 ? 32u : 0);
+        uint effect = 7;
+        try
+        {
+            dt.DragEnter(data, keys, new Native.POINT(), ref effect);
+            dt.DragLeave();
+        }
+        catch (System.Runtime.InteropServices.COMException) { return tipText; }
+        bool folder = target.StartsWith("::") || Directory.Exists(target);
+        string? format = (effect & 2) != 0 ? "DropMove" : (effect & 1) != 0 ? folder ? "DropCopy" : "DropOpen" : (effect & 4) != 0 ? "DropLink" : null;
+        tipText = format == null ? (null, null) : (L.T(format), ShellOps.DisplayName(target));
+        return tipText;
     }
 
     /// <summary>
@@ -488,6 +564,7 @@ sealed partial class ShelvesApp
             var progman = Native.FindWindow("Progman", null);
             var dv = Native.FindWindowEx(progman, IntPtr.Zero, "SHELLDLL_DefView", null);
             var lv = dv == IntPtr.Zero ? IntPtr.Zero : Native.FindWindowEx(dv, IntPtr.Zero, "SysListView32", null);
+            if (dv != IntPtr.Zero) Native.ShowWindow(dv, 5);
             if (lv != IntPtr.Zero) Native.ShowWindow(lv, 5);
         }
         catch { }

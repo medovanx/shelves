@@ -1,4 +1,4 @@
-using Microsoft.Win32;
+﻿using Microsoft.Win32;
 
 namespace Shelves;
 
@@ -43,6 +43,9 @@ sealed partial class ShelvesApp : ApplicationContext
     bool hiddenAll;
     bool autoArrangeWasOn;
     bool exiting;
+    /// <summary>Set once the saved icon spots were put back, so a save never records Explorer's shuffle over them.</summary>
+    bool deskKnown;
+    int lastPositions;
 
     /// <summary>For --shots: draws shelves off screen, without Explorer, hooks, tray or saving.</summary>
     public bool ShotMode { get; }
@@ -145,6 +148,9 @@ sealed partial class ShelvesApp : ApplicationContext
         }
         TakeOverGrid();
         Keeper.Sync();
+        // Explorer reloads its own copy of the icon spots, which it keeps badly (see Layout.Desk): use ours.
+        Keeper.PutBack(Layout.Desk);
+        deskKnown = true;
         if (Settings.AlignToGrid) Keeper.SnapVisible();
         var present = new HashSet<string>(Keeper.Last.Select(i => i.Name), StringComparer.OrdinalIgnoreCase);
         if (Health.LooksScrambled(Layout, present))
@@ -152,7 +158,7 @@ sealed partial class ShelvesApp : ApplicationContext
             int missing = Layout.AllShelved().Count(n => !present.Contains(n));
             tray.ShowBalloonTip(8000, L.T("AppName"), L.F("MissingItems", missing), ToolTipIcon.Warning);
         }
-        if (hiddenAll) Native.ShowWindow(View.ListView, 0);
+        if (hiddenAll) ShowExplorerList(false);
         EnsureLayers();
         PlaceAll();
         return true;
@@ -278,6 +284,9 @@ sealed partial class ShelvesApp : ApplicationContext
         // "Align icons to grid" turned on from the desktop's menu: Shelves takes it over (see TakeOverGrid).
         if (TakeOverGrid()) { Keeper.Sync(); Keeper.SnapVisible(); }
         if (Keeper.Check() && Settings.AlignToGrid) Keeper.SnapVisible();
+        // Icons moved (by Shelves, Explorer or a sort): save where they are now.
+        int positions = PositionsHash();
+        if (positions != lastPositions) { lastPositions = positions; SaveSoon(); }
         RefreshIconRects();
         TickLayers();
         // While the desktop is in front (Show desktop), keep the shelves above it.
@@ -517,7 +526,7 @@ sealed partial class ShelvesApp : ApplicationContext
     public void ToggleHideAll()
     {
         hiddenAll = !hiddenAll;
-        if (View.Attached && !LayerMode) Native.ShowWindow(View.ListView, hiddenAll ? 0 : 5 /* SW_SHOWNA */);
+        if (View.Attached && !LayerMode) ShowExplorerList(!hiddenAll);
         foreach (var l in Layers) { if (hiddenAll) l.Hide(); else if (!NoIcons) { l.Show(); l.PlaceAboveDesktop(); } }
         foreach (var w in Windows) { if (hiddenAll) w.Hide(); else { w.Show(); w.PlaceAboveDesktop(); } }
     }
@@ -528,6 +537,11 @@ sealed partial class ShelvesApp : ApplicationContext
         Wallpaper.Reset();
         Keeper.Sync();
         EnsureLayers();
+        RepaintDesktop();
+        // A game leaving full screen changes the mode more than once; paint again once it has settled.
+        var later = new System.Windows.Forms.Timer { Interval = 1500 };
+        later.Tick += (_, _) => { later.Stop(); later.Dispose(); RepaintDesktop(); };
+        later.Start();
     }
 
     void PreferenceChanged(UserPreferenceCategory c)
@@ -545,8 +559,16 @@ sealed partial class ShelvesApp : ApplicationContext
 
     public void SaveSoon() { if (ShotMode) return; saveTimer.Stop(); saveTimer.Start(); }
 
+    int PositionsHash()
+    {
+        var h = new HashCode();
+        foreach (var p in View.Positions()) h.Add(p);
+        return h.ToHashCode();
+    }
+
     void SaveNow()
     {
+        if (deskKnown && View.Attached && !Keeper.Paused) Layout.Desk = Keeper.DeskSpots();
         try { LayoutStore.Save(LayoutPath, Layout); }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { Log.Error(ex); }
     }
@@ -772,7 +794,7 @@ sealed partial class ShelvesApp : ApplicationContext
             {
                 Keeper.RestoreAll();
                 Thaw(View.ListView);
-                Native.ShowWindow(View.ListView, 5);
+                ShowExplorerList(true);
                 if (autoArrangeWasOn) View.SetFolderFlags(DesktopView.FWF_AUTOARRANGE, DesktopView.FWF_AUTOARRANGE);
                 // Hand grid alignment back to Windows, now that no icon needs to be off screen.
                 if (Settings.AlignToGrid) View.SetFolderFlags(DesktopView.FWF_SNAPTOGRID, DesktopView.FWF_SNAPTOGRID);

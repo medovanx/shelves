@@ -31,6 +31,38 @@ static class Program
             Application.Run(host);
             return 0;
         }
+        if (args.Length > 2 && args[0] == "--drop-test")
+        {
+            // Drops one desktop item on another through the shell, as a drag onto it does (local check only).
+            using var v = new DesktopView();
+            if (!v.Attach()) return 1;
+            using var form = new Form();
+            var h = form.Handle;
+            using var group = ItemGroup.FromDesktop(v, [args[1]]);
+            Console.WriteLine($"group={(group != null)}");
+            if (group == null) return 2;
+            var data = ShellOps.DataObject(h, group);            var dt = ShellOps.DropTarget(h, args[2]);
+            Console.WriteLine($"data={(data != null)} target={(dt != null)}");
+            if (data == null || dt == null) return 3;
+            var p = new Native.POINT();
+            uint effect = 7;
+            int hr = dt.DragEnter(data, 1, p, ref effect);
+            Console.WriteLine($"enter hr=0x{hr:X} effect={effect}");
+            if (!args.Contains("--no-over"))
+            {
+                effect = 7;
+                hr = dt.DragOver(1, p, ref effect);
+                Console.WriteLine($"over hr=0x{hr:X} effect={effect}");
+            }
+            if (args.Contains("--attrs")) Console.WriteLine($"droptarget attr={ShellOps.IsDropTarget(v, args[2])}");
+            hr = dt.Drop(data, 0, p, ref effect);
+            Console.WriteLine($"drop hr=0x{hr:X} effect={effect}");
+            // The shell may finish the work on its own thread: keep messages flowing for a moment.
+            var until = DateTime.UtcNow.AddSeconds(4);
+            while (DateTime.UtcNow < until) { Application.DoEvents(); Thread.Sleep(20); }
+            Console.WriteLine($"exists after: {File.Exists(args[1])}");
+            return 0;
+        }
         if (args.Length > 1 && args[0] == "--menu-icons")
         {
             // The desktop menu's icons after Shelves fixes them, saved as images (local check only).

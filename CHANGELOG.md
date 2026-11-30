@@ -5,6 +5,13 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 ## [Unreleased]
 
+### Fixed
+- Dragging icons out of a shelf onto the Recycle Bin, a folder or a program on the desktop just put them back on the desktop. They now go in the bin, move into the folder or open with the program, as when dragged from the desktop, and the target lights up while you drag.
+- Icons dropped on the Recycle Bin (or a folder or program) after the drag had passed over another window stayed where they were. They now go in the bin as on Windows' own desktop.
+- Dragging icons over the Recycle Bin, a folder or a program now shows what the drop will do beside the mouse ("Move to Recycle Bin", "Copy to …", "Open with …"), as Windows does.
+- Desktop icons went back to a column on the left after restarting Shelves or Windows. Shelves now keeps where each icon sits and puts it back.
+- A game or app that changed the display mode could leave its picture stuck on the desktop. Shelves now has the desktop repaint itself after every display change.
+
 ## [1.2.2] - 2026-11-29
 
 ### Fixed

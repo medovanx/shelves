@@ -97,6 +97,12 @@ public sealed class Layout
     public List<ShelfModel> Shelves { get; set; } = [];
     /// <summary>Parsing name to the icon's desktop position before Shelves hid it, used to put it back.</summary>
     public Dictionary<string, Pt> Home { get; set; } = new(StringComparer.OrdinalIgnoreCase);
+    /// <summary>
+    /// Parsing name to where each icon left on the desktop sits. Explorer keeps these too, but it saves them in
+    /// grid cells and squeezes the hidden icons into the free ones, so after a restart it shuffles the desktop;
+    /// Shelves puts them back from here.
+    /// </summary>
+    public Dictionary<string, Pt> Desk { get; set; } = new(StringComparer.OrdinalIgnoreCase);
 
     public ShelfModel? ShelfOf(string item) => Shelves.FirstOrDefault(s => s.TabOf(item) != null);
 
@@ -107,6 +113,7 @@ public sealed class Layout
         Version = Version,
         Shelves = Shelves.Select(s => s.Clone()).ToList(),
         Home = new(Home, StringComparer.OrdinalIgnoreCase),
+        Desk = new(Desk, StringComparer.OrdinalIgnoreCase),
     };
 
     /// <summary>Takes an item out of whichever shelf (and tab) has it. Returns that shelf, or null.</summary>
@@ -180,6 +187,7 @@ public static class LayoutStore
     {
         // Version 1 is the first. Later versions upgrade here, one step at a time.
         l.Home = new(l.Home ?? [], StringComparer.OrdinalIgnoreCase);
+        l.Desk = new(l.Desk ?? [], StringComparer.OrdinalIgnoreCase);
         l.Shelves ??= [];
         foreach (var s in l.Shelves)
         {

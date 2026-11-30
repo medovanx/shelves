@@ -18,14 +18,16 @@ sealed partial class DesktopLayer
     static List<string>? shellDragNames;
     static Point shellDragFrom;
     /// <summary>Set while a shelf's desktop icons are in a shell drag: dropped here, the shelf takes them out itself.</summary>
-    public static bool ShelfDrag;
+    public static bool ShelfDrag => ShelfDragNames != null;
+    /// <summary>The shelf's icons in that drag, so a drop on the Recycle Bin, a folder or a program knows what it got.</summary>
+    public static List<string>? ShelfDragNames;
     Form? renameBox;
     /// <summary>The icon being renamed: its label is not drawn while the name box covers it.</summary>
     string? renamingName;
     readonly System.Windows.Forms.Timer typeTimer = new() { Interval = 1000 };
     string typed = "";
 
-    Point ToClient(Point screen) => new(screen.X - Screen.Bounds.X, screen.Y - Screen.Bounds.Y);
+    public Point ToClient(Point screen) => new(screen.X - Screen.Bounds.X, screen.Y - Screen.Bounds.Y);
 
     // ---- Mouse ---------------------------------------------------------------------------------------------------
 
@@ -52,6 +54,8 @@ sealed partial class DesktopLayer
                 {
                     var target = over.DropTargetAt(over.ToClient(now), dragNames);
                     over.ShowDropTarget(target);
+                    var tip = app.DropTip(Handle, dragNames, target, ModifierKeys);
+                    ghost?.SetTip(tip.format, tip.name);
                     // Over plain desktop: light up the cells the icons would land on.
                     if (target == null) app.PreviewDrop(dragNames, now.X - downScreen.X, now.Y - downScreen.Y, now);
                     else app.ClearDropPreview();
@@ -60,6 +64,7 @@ sealed partial class DesktopLayer
                 {
                     app.ClearDropPreview();
                     foreach (var l in app.Layers) l.ShowDropTarget(null);
+                    ghost?.SetTip(null, null);
                     // Over another app (an Explorer window, a chat, a browser): hand over to the shell's own drag.
                     if (app.ShelfAt(now) == null)
                     {
@@ -285,14 +290,14 @@ sealed partial class DesktopLayer
     // ---- Moving icons on the desktop -----------------------------------------------------------------------------
 
     /// <summary>A drop target icon (folder, Recycle Bin, program) under a client point that is not one of <paramref name="dragged"/>.</summary>
-    string? DropTargetAt(Point client, IEnumerable<string> dragged)
+    public string? DropTargetAt(Point client, IEnumerable<string> dragged)
     {
         var it = IconAt(client);
         if (it == null || dragged.Contains(it.Name, StringComparer.OrdinalIgnoreCase)) return null;
         return app.IsDropTarget(it.Name) ? it.Name : null;
     }
 
-    void ShowDropTarget(string? name)
+    public void ShowDropTarget(string? name)
     {
         if (string.Equals(name, dropName, StringComparison.OrdinalIgnoreCase)) return;
         InvalidateName(dropName);
@@ -582,7 +587,7 @@ sealed partial class DesktopLayer
     ComDataObject? fwdData;
 
     /// <summary>Where a drop at a screen point goes: an icon that takes drops, or the desktop folder itself (null name).</summary>
-    string? DropTargetFor(Point screen) => DropTargetAt(ToClient(screen), shellDragNames ?? []);
+    string? DropTargetFor(Point screen) => DropTargetAt(ToClient(screen), shellDragNames ?? ShelfDragNames ?? []);
 
     void Forward(DragEventArgs e, bool enter)
     {
@@ -655,6 +660,20 @@ sealed partial class DesktopLayer
             return;
         }
         if (fwd == null || fwdData == null) { e.Effect = DragDropEffects.None; return; }
+        if ((shellDragNames ?? ShelfDragNames) is { } mine && !string.Equals(fwdName, app.DesktopDir, StringComparison.OrdinalIgnoreCase))
+        {
+            // Our own icons onto the Recycle Bin, a folder or a program: once the drag is over, the shell gets a
+            // fresh drop of them, as Explorer's desktop does. Forwarding the drag's own data from inside the drag
+            // loop left the files where they were.
+            var names = mine.ToList();
+            var onto = fwdName!;
+            var mods = ModifierKeys;
+            fwd.DragLeave();
+            fwd = null; fwdName = null; fwdData = null;
+            e.Effect = DragDropEffects.None;
+            BeginInvoke(() => app.DropOnItem(Handle, names, onto, pt, mods));
+            return;
+        }
         uint effect = (uint)e.AllowedEffect;
         bool toDesktop = string.Equals(fwdName, app.DesktopDir, StringComparison.OrdinalIgnoreCase);
         var before = toDesktop ? app.DesktopNames() : null;

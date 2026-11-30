@@ -168,6 +168,10 @@ sealed partial class ShelfWindow
                 ghost.MoveTo(now);
                 return;
             case DragKind.ItemOut:
+                app.ShowDropTargetAt(now, outNames);
+                var onto = app.ShelfAt(now) == null && app.IsDesktopAt(now) ? app.DropTargetAt(now, outNames) : null;
+                var tip = app.DropTip(Handle, outNames, onto, ModifierKeys);
+                ghost?.SetTip(tip.format, tip.name);
                 ghost?.MoveTo(now);
                 // Over another app (an Explorer window, a chat): hand the drag to the shell, button still held.
                 if (!app.IsDesktopAt(now) && app.ShelfAt(now) == null)
@@ -349,14 +353,16 @@ sealed partial class ShelfWindow
         if (group == null) return;
         app.Keeper.Paused = true;
         // Desktop icons dropped back on the desktop Shelves draws: the drop only takes them out of the shelf.
-        if (Model.Portal == null) DesktopLayer.ShelfDrag = true;
+        if (Model.Portal == null) DesktopLayer.ShelfDragNames = names;
         try
         {
             ShellOps.Drag(Handle, group);
             if (Model.Portal != null) return;
-            // Dropped on the desktop: the icons leave the shelf and appear where they were dropped.
+            // Dropped on the desktop: the icons leave the shelf and appear where they were dropped. Onto the Recycle
+            // Bin, a folder or a program the desktop hands them to the shell instead, and they stay in the shelf.
             var pt = Cursor.Position;
             if (!app.IsDesktopAt(pt)) return;
+            if (app.DropTargetAt(pt, names) != null) { selected.Clear(); return; }
             var origin = app.View.Origin;
             var sp = app.View.Spacing;
             int i = 0;
@@ -372,7 +378,7 @@ sealed partial class ShelfWindow
         }
         finally
         {
-            DesktopLayer.ShelfDrag = false;
+            DesktopLayer.ShelfDragNames = null;
             app.Keeper.Paused = false;
             app.Refresh();
         }
@@ -385,6 +391,7 @@ sealed partial class ShelfWindow
         ghost = null;
         app.Keeper.Paused = false;
         app.SetMovingIcons(false);
+        app.ShowDropTargetAt(Point.Empty, []);
     }
 
     /// <summary>The end of Shelves' own drag: onto the desktop (the icons come out there) or into a shelf.</summary>
@@ -402,6 +409,15 @@ sealed partial class ShelfWindow
                 return;
             }
             if (!app.IsDesktopAt(screen)) return;
+            // Onto a folder, the Recycle Bin or a program on the desktop: Windows moves, deletes or opens them, as
+            // it would for icons dragged from the desktop. They stay in the shelf's list, hidden while gone, so one
+            // restored from the Recycle Bin comes back to its shelf.
+            if (app.DropTargetAt(screen, names) is { } onto)
+            {
+                app.DropOnItem(Handle, names, onto, screen, ModifierKeys);
+                selected.Clear();
+                return;
+            }
             var origin = app.View.Origin;
             var sp = app.View.Spacing;
             int i = 0;

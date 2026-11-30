@@ -192,6 +192,44 @@ sealed class IconKeeper(DesktopView view, Func<Layout> layout)
         return moved;
     }
 
+    /// <summary>Where every icon left on the desktop sits now, by name (see <see cref="Layout.Desk"/>).</summary>
+    public Dictionary<string, Pt> DeskSpots()
+    {
+        var map = new Dictionary<string, Pt>(StringComparer.OrdinalIgnoreCase);
+        if (!view.Attached) return map;
+        foreach (var it in DesktopIcons(view.Items())) map.TryAdd(it.Name, it.Pos);
+        return map;
+    }
+
+    /// <summary>
+    /// Puts the desktop's icons back where Shelves last saw them (Explorer may have shuffled them while it loaded).
+    /// Icons with a saved spot go there first; any other icon in one of those cells moves to a free one. Returns how
+    /// many moved.
+    /// </summary>
+    public int PutBack(Dictionary<string, Pt> spots)
+    {
+        if (!view.Attached || spots.Count == 0) return 0;
+        var icons = DesktopIcons(view.Items());
+        var taken = new List<Pt>();
+        var moves = new List<(DesktopItem it, Pt to)>();
+        var rest = new List<DesktopItem>();
+        foreach (var it in icons)
+        {
+            if (spots.TryGetValue(it.Name, out var s) && OnScreen(s) && !Occupied(taken, s)) { taken.Add(s); if (s != it.Pos) moves.Add((it, s)); }
+            else rest.Add(it);
+        }
+        foreach (var it in rest)
+        {
+            if (!Occupied(taken, it.Pos)) { taken.Add(it.Pos); continue; }
+            var to = FreeSpot(taken);
+            taken.Add(to);
+            moves.Add((it, to));
+        }
+        foreach (var (it, to) in moves) view.Move(it.Index, to);
+        if (moves.Count > 0) view.SaveState();
+        return moves.Count;
+    }
+
     /// <summary>True when every shelved icon found at the last sync is hidden right now (cheap: list-view messages only).</summary>
     public bool AllHidden => view.Attached && view.Positions().Count(DesktopView.IsParked) >= lastParked;
 
