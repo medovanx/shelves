@@ -5,6 +5,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 ## [Unreleased]
 
+## [1.2.3] - 2026-12-01
+
 ### Fixed
 - Dragging icons out of a shelf onto the Recycle Bin, a folder or a program on the desktop just put them back on the desktop. They now go in the bin, move into the folder or open with the program, as when dragged from the desktop, and the target lights up while you drag.
 - Icons dropped on the Recycle Bin (or a folder or program) after the drag had passed over another window stayed where they were. They now go in the bin as on Windows' own desktop.
