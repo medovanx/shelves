@@ -1,0 +1,11 @@
+{
+  "Name": "Daily",
+  "Time": "2026-11-01T09:00:00.123+02:00",
+  "Auto": true,
+  "Layout": {
+    "Version": 1,
+    "Shelves": [],
+    "Home": {},
+    "Desk": {}
+  }
+}

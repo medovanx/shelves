@@ -11,12 +11,20 @@ jobs:
     steps:
       - uses: actions/checkout@v5
 
-      - uses: actions/setup-dotnet@v5
+      - uses: dtolnay/rust-toolchain@stable
         with:
-          global-json-file: global.json
+          components: clippy, rustfmt
 
-      - name: Build
-        run: dotnet build Shelves.slnx -c Release
+      - uses: Swatinem/rust-cache@v2
+
+      - name: Format
+        run: cargo fmt --all --check
+
+      - name: Clippy
+        run: cargo clippy --workspace --all-targets -- -D warnings
 
       - name: Test
-        run: dotnet test Shelves.slnx -c Release --no-build
+        run: cargo test --workspace
+
+      - name: Build
+        run: cargo build --release

@@ -13,7 +13,7 @@ Roll a shelf up to its title, dock it to the top, bottom, left or right edge, an
 [![CI](https://img.shields.io/github/actions/workflow/status/medovanx/shelves/ci.yml?branch=main&style=flat-square&label=CI)](https://github.com/medovanx/shelves/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-4c60e2?style=flat-square)](LICENSE)
 ![Windows 10 | 11](https://img.shields.io/badge/Windows-10%20%7C%2011-4c60e2?style=flat-square&logo=windows)
-![.NET 10](https://img.shields.io/badge/.NET-10-4c60e2?style=flat-square&logo=dotnet)
+![Rust](https://img.shields.io/badge/Rust-stable-4c60e2?style=flat-square&logo=rust)
 
 [**Download**](https://github.com/medovanx/shelves/releases/latest) | [Features](#features) | [Screenshots](#screenshots) | [Build](#build-from-source) | [العربية](#بالعربية)
 
@@ -107,35 +107,45 @@ Shelf windows sit directly above the desktop and below every app window. They ri
 
 ## Build from source
 
-Requires the .NET 10 SDK on Windows.
+Requires Windows 10 or 11 with:
+
+- [Rust](https://rustup.rs) stable, with the MSVC toolchain (`x86_64-pc-windows-msvc`, rustup's default on Windows).
+- Visual Studio Build Tools with the **Desktop development with C++** workload (the MSVC linker and a Windows SDK, whose resource compiler embeds the icon, manifest and version information).
 
 ```bash
-dotnet build Shelves.slnx -c Release
+cargo build --release
 ```
 
 ```bash
-dotnet test Shelves.slnx
+cargo test --workspace
 ```
 
 ```bash
-dotnet publish src/Shelves/Shelves.csproj -c Release -r win-x64 --self-contained -p:PublishSingleFile=true -o publish
+cargo fmt --all --check
+cargo clippy --workspace --all-targets -- -D warnings
 ```
+
+The app is `target/release/Shelves.exe`, a single portable file. The version comes from `version` under `[workspace.package]` in `Cargo.toml`.
 
 ### Project structure
 
 ```
 Shelves/
-├── src/
-│   ├── Shelves.Core/              Layout model, docking and roll-up geometry, snapshots, Fences import (no Windows code)
-│   └── Shelves/
-│       ├── Desktop/               Explorer's desktop view, keeping icons hidden, wallpaper blur, mouse hook, shell menus and drags
-│       ├── UI/Shelf/              The shelf window: painting, icons, input, menus
-│       ├── UI/                    Settings window, themed controls and menus
-│       ├── Localization/          English and Arabic text
-│       ├── Services/              Updater, log
-│       └── DevTools/              --shots (README images on a made-up wallpaper) and --render-icon
-└── tests/
-    └── Shelves.Core.Tests/        xUnit tests: geometry, model, snapshots, Fences import
+├── Cargo.toml                     Workspace: the version, the release profile
+└── crates/
+    ├── shelves-core/              Layout model, docking and roll-up geometry, snapshots, Fences import (no Windows code)
+    │   └── tests/                 Geometry, model, JSON files, snapshots, Fences import
+    └── shelves/                   The app (Shelves.exe)
+        ├── build.rs               Embeds the icon, manifest and version information (from res/)
+        └── src/
+            ├── desktop/           Explorer's desktop view, keeping icons hidden, wallpaper blur, mouse hook, shell menus and drags
+            ├── ui/shelf/          The shelf window: painting, icons, input, menus
+            ├── ui/desk/           The desktop Shelves draws itself
+            ├── ui/                Settings window, themed controls and menus
+            ├── forms/, gfx/, sys/ Windows, menus, dialogs, drawing (GDI+), registry, processes, folder watching
+            ├── localization/      English and Arabic text
+            ├── services/          Updater, log
+            └── devtools/          --shots (README images on a made-up wallpaper) and --render-icon
 ```
 
 ## بالعربية

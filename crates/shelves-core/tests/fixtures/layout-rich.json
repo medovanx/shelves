@@ -1,0 +1,86 @@
+{
+  "Version": 1,
+  "Shelves": [
+    {
+      "Id": "0123456789abcdef0123456789abcdef",
+      "Title": "Games \u0022quoted\u0022 \u003Cb\u003E\u0026\u0027\u002B\u0060 \\ tab\t nl\n cr\r ctl\u0001 del\u007F",
+      "Monitor": "\\\\.\\DISPLAY1",
+      "Rel": {
+        "X": 0.1,
+        "Y": 0.3333333333333333,
+        "W": 1E-07,
+        "H": 1
+      },
+      "Edge": "Right",
+      "Rolled": true,
+      "Pinned": true,
+      "IconSize": "Large",
+      "Sort": "Date",
+      "Tabs": [
+        {
+          "Title": "",
+          "Items": [
+            "C:\\Users\\x\\Desktop\\a.lnk",
+            "\u0623\u0644\u0639\u0627\u0628",
+            "emoji \uD83D\uDE00 \u00E9 \u00DF"
+          ],
+          "Portal": null
+        },
+        {
+          "Title": "Folder",
+          "Items": [],
+          "Portal": "C:\\Downloads"
+        }
+      ],
+      "Active": 1,
+      "Tint": "#5E1F32",
+      "Opacity": 80
+    },
+    {
+      "Id": "ffffffffffffffffffffffffffffffff",
+      "Title": "",
+      "Monitor": "",
+      "Rel": {
+        "X": 0,
+        "Y": 0.5,
+        "W": 2500000000000000,
+        "H": 0.30000000000000004
+      },
+      "Edge": "None",
+      "Rolled": false,
+      "Pinned": false,
+      "IconSize": "Medium",
+      "Sort": "None",
+      "Tabs": [
+        {
+          "Title": "",
+          "Items": [],
+          "Portal": null
+        }
+      ],
+      "Active": 0,
+      "Tint": null,
+      "Opacity": null
+    }
+  ],
+  "Home": {
+    "Four": {
+      "X": 7,
+      "Y": 8
+    },
+    "TWO": {
+      "X": -3,
+      "Y": 4
+    },
+    "three": {
+      "X": 5,
+      "Y": 6
+    }
+  },
+  "Desk": {
+    "d": {
+      "X": 2147483647,
+      "Y": -2147483648
+    }
+  }
+}

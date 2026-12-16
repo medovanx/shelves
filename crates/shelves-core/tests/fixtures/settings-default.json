@@ -1,0 +1,22 @@
+{
+  "Version": 4,
+  "Language": "",
+  "StartWithWindows": true,
+  "DesktopMenu": false,
+  "DoubleClickHides": true,
+  "DrawDesktop": false,
+  "ShowGridSlots": false,
+  "AlignToGrid": false,
+  "Opacity": 50,
+  "Tint": "",
+  "CornerRadius": 4,
+  "TitleAlign": "Center",
+  "LabelLines": 3,
+  "DefaultIconSize": "Medium",
+  "HoverDelayMs": 0,
+  "LeaveDelayMs": 0,
+  "HoverToPeek": true,
+  "AnimateRoll": true,
+  "CheckUpdates": true,
+  "LastUpdateCheck": "0001-01-01T00:00:00"
+}

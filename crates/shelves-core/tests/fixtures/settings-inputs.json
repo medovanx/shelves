@@ -1,0 +1,23 @@
+[
+  "{ \u0022version\u0022: 1, \u0022hoverDelayMs\u0022: 300, \u0022leaveDelayMs\u0022: 500, \u0022opacity\u0022: 55, \u0022cornerRadius\u0022: 8, \u0022labelLines\u0022: 2, \u0022tint\u0022: \u0022 #abcdef \u0022, \u0022titleAlign\u0022: \u0022left\u0022, \u0022defaultIconSize\u0022: \u0022Large\u0022, \u0022lastUpdateCheck\u0022: \u00222026-12-16T10:20:30.5Z\u0022 }",
+  "{ \u0022Version\u0022: 3, \u0022Opacity\u0022: -5, \u0022CornerRadius\u0022: 99, \u0022LabelLines\u0022: 0, \u0022HoverDelayMs\u0022: 99999, \u0022LeaveDelayMs\u0022: -1, \u0022Language\u0022: null, \u0022Tint\u0022: null }",
+  "{ \u0022LastUpdateCheck\u0022: \u00222026-12-16\u0022 }",
+  "{ \u0022LastUpdateCheck\u0022: \u00222026-12-16T10:20\u0022 }",
+  "{ \u0022LastUpdateCheck\u0022: \u00222026-12-16T10:20:30.123456789Z\u0022 }",
+  "{ \u0022LastUpdateCheck\u0022: \u00222026-12-16T10:20:30\u002B05:30\u0022 }",
+  "{ \u0022LastUpdateCheck\u0022: \u00222026-12-16T10:20:30-08\u0022 }",
+  "{ \u0022LastUpdateCheck\u0022: \u00222026-12-16 10:20:30\u0022 }",
+  "{ \u0022LastUpdateCheck\u0022: \u00222026-12-16t10:20:30\u0022 }",
+  "{ \u0022LastUpdateCheck\u0022: \u00222026-02-30T00:00:00\u0022 }",
+  "{ \u0022LastUpdateCheck\u0022: \u00222026-12-16T24:00:00\u0022 }",
+  "{ \u0022LastUpdateCheck\u0022: \u00220001-01-01T00:00:00\u0022 }",
+  "{ \u0022LastUpdateCheck\u0022: \u00222026-12-16T10:20:30.Z\u0022 }",
+  "{ \u0022LastUpdateCheck\u0022: \u00222026-12-16T10:20:30z\u0022 }",
+  "{ \u0022LastUpdateCheck\u0022: \u00222026-12-16T10:20:30\u002B0530\u0022 }",
+  "{ \u0022LastUpdateCheck\u0022: \u00222026-12-16T10:20:30.1234567890123456789\u0022 }",
+  "{ \u0022LastUpdateCheck\u0022: \u00222026-12-16T10:20:60\u0022 }",
+  "{ \u0022LastUpdateCheck\u0022: null }",
+  "{ \u0022Version\u0022: 4, \u0022Tint\u0022: \u0022#12345\u0022 , \u0022Opacity\u0022: 60, \u0022CornerRadius\u0022: 8 }",
+  "{ \u0022Version\u0022: 2, \u0022LeaveDelayMs\u0022: 500 }",
+  "{ \u0022Version\u0022: 1, \u0022LeaveDelayMs\u0022: 500 }"
+]

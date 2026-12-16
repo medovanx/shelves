@@ -1,0 +1,17 @@
+[package]
+name = "shelves-core"
+description = "Layout maths and the saved model of Shelves, with no Windows or UI dependencies."
+version.workspace = true
+license.workspace = true
+edition.workspace = true
+authors.workspace = true
+
+[lib]
+name = "shelves_core"
+
+[dependencies]
+serde = { version = "1", features = ["derive"] }
+serde_json = { version = "1", features = ["float_roundtrip", "raw_value"] }
+chrono = { version = "0.4", default-features = false, features = ["clock", "std"] }
+uuid = { version = "1", features = ["v4"] }
+roxmltree = "0.20"

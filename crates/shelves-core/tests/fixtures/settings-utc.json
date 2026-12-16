@@ -1,0 +1,22 @@
+{
+  "Version": 4,
+  "Language": "ar",
+  "StartWithWindows": false,
+  "DesktopMenu": true,
+  "DoubleClickHides": true,
+  "DrawDesktop": false,
+  "ShowGridSlots": false,
+  "AlignToGrid": false,
+  "Opacity": 73,
+  "Tint": "#ABCDEF",
+  "CornerRadius": 4,
+  "TitleAlign": "Right",
+  "LabelLines": 3,
+  "DefaultIconSize": "Small",
+  "HoverDelayMs": 0,
+  "LeaveDelayMs": 0,
+  "HoverToPeek": true,
+  "AnimateRoll": true,
+  "CheckUpdates": true,
+  "LastUpdateCheck": "2026-12-16T10:20:30.1234567Z"
+}

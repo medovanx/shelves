@@ -1,0 +1,33 @@
+{
+  "Version": 1,
+  "Shelves": [
+    {
+      "Id": "x",
+      "Title": "",
+      "Monitor": "",
+      "Rel": {
+        "X": 0,
+        "Y": 0,
+        "W": 0,
+        "H": 0
+      },
+      "Edge": "None",
+      "Rolled": false,
+      "Pinned": false,
+      "IconSize": "Medium",
+      "Sort": "None",
+      "Tabs": [
+        {
+          "Title": "",
+          "Items": [],
+          "Portal": null
+        }
+      ],
+      "Active": 0,
+      "Tint": null,
+      "Opacity": null
+    }
+  ],
+  "Home": {},
+  "Desk": {}
+}

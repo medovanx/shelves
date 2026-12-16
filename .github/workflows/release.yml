@@ -13,25 +13,29 @@ jobs:
     steps:
       - uses: actions/checkout@v5
 
-      - uses: actions/setup-dotnet@v5
-        with:
-          global-json-file: global.json
+      - uses: dtolnay/rust-toolchain@stable
+
+      - uses: Swatinem/rust-cache@v2
 
       - name: Check the tag matches the version
         shell: pwsh
         run: |
           $tag = '${{ github.ref_name }}'.TrimStart('v')
-          $ver = ([xml](Get-Content Directory.Build.props)).Project.PropertyGroup.Version | Where-Object { $_ } | Select-Object -First 1
-          if ($tag -ne $ver) { throw "Tag v$tag does not match <Version>$ver</Version> in Directory.Build.props" }
+          $meta = cargo metadata --format-version 1 --no-deps | ConvertFrom-Json
+          $ver = ($meta.packages | Where-Object { $_.name -eq 'shelves' }).version
+          if ($tag -ne $ver) { throw "Tag v$tag does not match version = `"$ver`" in [workspace.package] in Cargo.toml" }
 
       - name: Test
-        run: dotnet test Shelves.slnx -c Release
+        run: cargo test --workspace
 
-      - name: Publish single-file exe
-        run: >
-          dotnet publish src/Shelves/Shelves.csproj -c Release -r win-x64 --self-contained
-          -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true
-          -p:EnableCompressionInSingleFile=true -p:DebugType=None -o publish
+      - name: Build the exe
+        run: cargo build --release
+
+      - name: Copy the exe to publish/
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force publish | Out-Null
+          Copy-Item target/release/Shelves.exe publish/Shelves.exe
 
       - name: Release notes from CHANGELOG.md
         shell: pwsh

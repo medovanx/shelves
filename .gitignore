@@ -1,7 +1,4 @@
-bin/
-obj/
+/target
 publish/
-TestResults/
-.vs/
-*.user
 desktop.ini
+*.rs.bk

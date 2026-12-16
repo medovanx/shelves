@@ -1,0 +1,16 @@
+[workspace]
+members = ["crates/shelves-core", "crates/shelves"]
+resolver = "3"
+
+[workspace.package]
+version = "1.2.3"
+license = "MIT"
+edition = "2024"
+authors = ["medovanx"]
+
+# Unwinding stays on (no panic = "abort"): the app restores the desktop icons it hid when it panics.
+[profile.release]
+lto = true
+codegen-units = 1
+opt-level = 3
+strip = true

@@ -5,6 +5,18 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 ## [Unreleased]
 
+### Changed
+- Shelves is rewritten in Rust. Nothing is meant to work differently: shelves, the desktop Shelves draws, menus, settings and updates behave as before, and your layout, settings and snapshots in `%APPDATA%\Shelves` carry over as they are.
+- `Shelves.exe` is about 2.5 MB instead of 58 MB, as it no longer carries the .NET runtime inside it.
+
+### Fixed
+- If Shelves failed while starting up, the desktop icons it had already hidden stayed hidden. It now puts them back before it restarts.
+- Signing out, restarting or shutting down could leave shelved icons hidden: Shelves put them back, then could hide them again before Windows ended the session. They now stay back. If the shutdown is cancelled, Shelves hides the shelved icons again.
+- Closing Shelves with `taskkill` (without /F) left it running but deaf to some messages, such as `Shelves.exe --exit` and Explorer restarting. It now keeps working normally; use Exit in the tray menu to close it.
+- After an "update available" notification, clicking any later Shelves notification opened Settings too. Only the update notification does now.
+- Shelves stopped responding while Windows asked for admin rights to add or remove "New shelf" in the desktop's menu. It now keeps working while the prompt is up.
+- The mouse wheel over a number box in Settings stepped the value twice per notch. It steps once now.
+
 ## [1.2.3] - 2026-12-01
 
 ### Fixed

@@ -9,11 +9,11 @@ Shelves groups desktop icons into translucent boxes ("shelves") on the Windows d
 ## 2. Scope and platform
 
 - Windows 10 2004+ and Windows 11, x64.
-- .NET 10 WinForms, the same layout as Salaty Reminder and Data Tide:
-  - `src/Shelves` is the app.
-  - `src/Shelves.Core` is the logic with no UI: layout, rules, snapshots and settings.
-  - `tests/Shelves.Core.Tests` holds the xUnit tests.
-  - `Directory.Build.props` holds the version.
+- Rust (stable, MSVC toolchain) on the Win32 API through the `windows` crate, as a Cargo workspace:
+  - `crates/shelves` is the app (`Shelves.exe`): windows, drawing (GDI+), the shell and Explorer's desktop.
+  - `crates/shelves-core` is the logic with no UI or Windows code: layout, rules, snapshots and settings. Its tests are in `crates/shelves-core/tests`.
+  - `[workspace.package]` in the root `Cargo.toml` holds the version.
+  - Version 1.2.3 and earlier were C# (.NET 10 WinForms). The Rust version reads and writes the same files in `%APPDATA%\Shelves`.
 - Portable single exe, no installer. Released on GitHub Releases from the public repo `medovanx/shelves`.
 - In-app update check with a progress bar, as in Salaty Reminder.
 - English and Arabic, with Arabic laid out right to left.
@@ -159,7 +159,7 @@ Shelves groups desktop icons into translucent boxes ("shelves") on the Windows d
   - 300 desktop items load in under 1 s.
   - Rolling up and opening run at 60 fps.
 - **NFR-5 Privacy:** The only network request is the update check against GitHub. There is no telemetry.
-- **NFR-6 Tests:** `Shelves.Core` covers these with xUnit tests:
+- **NFR-6 Tests:** `shelves-core` covers these with unit tests (`cargo test --workspace`):
   - docking geometry
   - roll-up rectangles for all four edges
   - multi-monitor remapping

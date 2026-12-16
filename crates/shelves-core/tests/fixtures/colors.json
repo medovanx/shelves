@@ -1,0 +1,97 @@
+[
+  {
+    "In": null,
+    "Norm": "",
+    "Parse": "null"
+  },
+  {
+    "In": "",
+    "Norm": "",
+    "Parse": "null"
+  },
+  {
+    "In": "   ",
+    "Norm": "",
+    "Parse": "null"
+  },
+  {
+    "In": "#1a2b3c",
+    "Norm": "#1A2B3C",
+    "Parse": "26,43,60"
+  },
+  {
+    "In": "1a2b3c",
+    "Norm": "#1A2B3C",
+    "Parse": "26,43,60"
+  },
+  {
+    "In": "##1a2b3c",
+    "Norm": "#1A2B3C",
+    "Parse": "26,43,60"
+  },
+  {
+    "In": " #1a2b3c ",
+    "Norm": "#1A2B3C",
+    "Parse": "26,43,60"
+  },
+  {
+    "In": "# 12345",
+    "Norm": "# 12345",
+    "Parse": "1,35,69"
+  },
+  {
+    "In": "#\t12345",
+    "Norm": "#\t12345",
+    "Parse": "1,35,69"
+  },
+  {
+    "In": "#12345\u0000",
+    "Norm": "#12345\u0000",
+    "Parse": "1,35,69"
+  },
+  {
+    "In": "#-12345",
+    "Norm": "",
+    "Parse": "null"
+  },
+  {
+    "In": "#\u002B12345",
+    "Norm": "",
+    "Parse": "null"
+  },
+  {
+    "In": "#0x1234",
+    "Norm": "",
+    "Parse": "null"
+  },
+  {
+    "In": "#GGGGGG",
+    "Norm": "",
+    "Parse": "null"
+  },
+  {
+    "In": "#12345",
+    "Norm": "",
+    "Parse": "null"
+  },
+  {
+    "In": "#1234567",
+    "Norm": "",
+    "Parse": "null"
+  },
+  {
+    "In": "#\uFF11\uFF12\uFF13\uFF14\uFF15\uFF16",
+    "Norm": "",
+    "Parse": "null"
+  },
+  {
+    "In": "#ffffff",
+    "Norm": "#FFFFFF",
+    "Parse": "255,255,255"
+  },
+  {
+    "In": "#000000",
+    "Norm": "#000000",
+    "Parse": "0,0,0"
+  }
+]
