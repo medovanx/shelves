@@ -82,7 +82,7 @@ impl ShelfWindow {
         // controls, its keys come to it directly).
         let w = Rc::new_cyclic(|me: &Weak<ShelfWindow>| ShelfWindow {
             me: me.clone(),
-            base: ControlBase::new_form(me.clone(), CreateParams::layered_tool()),
+            base: ControlBase::new_form(me.clone(), CreateParams::desktop_tool()),
             app: Rc::downgrade(app),
             model_id: model_id.to_string(),
             scratch: RefCell::new(None),
@@ -104,6 +104,9 @@ impl ShelfWindow {
             tabs: TabsState::new(),
         });
         w.base.set_show_without_activation(true);
+        w.base.set_activate_on_press(true);
+        // Owned, as a WinForms form with no taskbar button is: see forms::app::taskbar_owner.
+        w.base.set_owner(crate::forms::app::taskbar_owner());
         // The fallback copy for a shelf that leaves the layout (or was never in it).
         let found = app.layout.borrow().shelf_by_id(model_id).cloned();
         *w.scratch.borrow_mut() = Some(found.unwrap_or_else(|| ShelfModel { id: model_id.to_string(), ..ShelfModel::default() }));

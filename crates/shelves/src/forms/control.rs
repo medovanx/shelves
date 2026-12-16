@@ -128,6 +128,13 @@ impl CreateParams {
     pub fn layered_tool() -> CreateParams {
         CreateParams { class: WindowClass::Standard, style: WS_POPUP, ex_style: WS_EX_TOOLWINDOW | WS_EX_LAYERED }
     }
+    /// A window that sits on the desktop (a shelf or a desktop layer): a [`layered_tool`](Self::layered_tool) that
+    /// Windows never activates on its own (WS_EX_NOACTIVATE). Minimizing or closing an app would otherwise hand the
+    /// focus to it, and the taskbar then takes the next click on that app's button as "activate", not "minimize".
+    /// The window activates itself when clicked (see [`ControlBase::set_activate_on_press`]).
+    pub fn desktop_tool() -> CreateParams {
+        CreateParams::layered_tool().with_ex_style(WS_EX_NOACTIVATE)
+    }
     pub fn with_style(mut self, s: WINDOW_STYLE) -> CreateParams {
         self.style |= s;
         self
@@ -167,6 +174,7 @@ pub struct ControlBase {
     resize_redraw: Cell<bool>,
     double_buffered: Cell<bool>,
     show_without_activation: Cell<bool>,
+    activate_on_press: Cell<bool>,
     no_activate_on_click: Cell<bool>,
     /// WinForms' `UICuesStates.FocusMask` is set: a WM_UPDATEUISTATE about focus cues reached this control, or
     /// `show_focus_cues` already decided them.
@@ -347,6 +355,7 @@ impl ControlBase {
             resize_redraw: Cell::new(false),
             double_buffered: Cell::new(true),
             show_without_activation: Cell::new(false),
+            activate_on_press: Cell::new(false),
             no_activate_on_click: Cell::new(false),
             focus_cues_known: Cell::new(false),
             is_button: Cell::new(false),
@@ -819,6 +828,11 @@ impl ControlBase {
     pub fn set_show_without_activation(&self, on: bool) {
         self.show_without_activation.set(on);
     }
+    /// A mouse button pressed on the window makes it the foreground window, as a click on any normal window does
+    /// (needed with WS_EX_NOACTIVATE, which turns that off along with the activation Windows does on its own).
+    pub fn set_activate_on_press(&self, on: bool) {
+        self.activate_on_press.set(on);
+    }
     /// Clicking the window does not activate it (WM_MOUSEACTIVATE answers MA_NOACTIVATE).
     pub fn set_no_activate_on_click(&self, on: bool) {
         self.no_activate_on_click.set(on);
@@ -1235,6 +1249,14 @@ fn button_of(msg: u32, wp: WPARAM) -> MouseButtons {
 fn dispatch(ctrl: &Rc<dyn Control>, hwnd: HWND, msg: u32, wp: WPARAM, lp: LPARAM, kind: DefProc) -> LRESULT {
     let b = ctrl.base();
     let mut m = Message { hwnd, msg, wparam: wp, lparam: lp, result: LRESULT(0) };
+    if b.activate_on_press.get()
+        && matches!(msg, WM_LBUTTONDOWN | WM_RBUTTONDOWN | WM_MBUTTONDOWN | WM_LBUTTONDBLCLK | WM_RBUTTONDBLCLK)
+        && unsafe { GetForegroundWindow() } != hwnd
+    {
+        unsafe {
+            let _ = SetForegroundWindow(hwnd);
+        }
+    }
     if ctrl.wnd_proc(&mut m) {
         return m.result;
     }

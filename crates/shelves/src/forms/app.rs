@@ -100,6 +100,58 @@ fn create_message_window() -> windows::core::Result<()> {
     Ok(())
 }
 
+thread_local! {
+    static TASKBAR_OWNER: Cell<isize> = const { Cell::new(0) };
+}
+
+/// The hidden window that owns every window shown with no taskbar button, as WinForms' `ShowInTaskbar = false` does.
+/// Windows reports the activation of unowned top-level windows to the taskbar as an app becoming active; owned,
+/// the shelves and desktop layers never take that role, so a click on an app's taskbar button still minimizes it.
+pub fn taskbar_owner() -> HWND {
+    let have = TASKBAR_OWNER.with(|o| o.get());
+    if have != 0 {
+        return HWND(have as *mut _);
+    }
+    let made = unsafe {
+        let Ok(hinst) = GetModuleHandleW(None) else { return HWND::default() };
+        let class = w!("ShelvesTaskbarOwner");
+        let wc = WNDCLASSEXW {
+            cbSize: std::mem::size_of::<WNDCLASSEXW>() as u32,
+            lpfnWndProc: Some(owner_wnd_proc),
+            hInstance: hinst.into(),
+            lpszClassName: class,
+            ..Default::default()
+        };
+        RegisterClassExW(&wc);
+        // WinForms' parking owner: a hidden captioned tool window.
+        CreateWindowExW(
+            WS_EX_TOOLWINDOW | WS_EX_WINDOWEDGE,
+            class,
+            PCWSTR::null(),
+            WS_CAPTION | WS_CLIPSIBLINGS,
+            0,
+            0,
+            0,
+            0,
+            None,
+            None,
+            Some(hinst.into()),
+            None,
+        )
+    };
+    let Ok(h) = made else { return HWND::default() };
+    TASKBAR_OWNER.with(|o| o.set(h.0 as isize));
+    h
+}
+
+/// The owner never closes on a WM_CLOSE from outside (`taskkill` without /F): its windows would go with it.
+unsafe extern "system" fn owner_wnd_proc(hwnd: HWND, msg: u32, wp: WPARAM, lp: LPARAM) -> LRESULT {
+    if msg == WM_CLOSE {
+        return LRESULT(0);
+    }
+    unsafe { DefWindowProcW(hwnd, msg, wp, lp) }
+}
+
 /// The hidden top-level window that owns timers, the tray icon and the invoke queue (C# `MessageWindow`/`Invoker`).
 pub fn message_hwnd() -> HWND {
     HWND(MSG_HWND.load(Ordering::SeqCst) as *mut _)

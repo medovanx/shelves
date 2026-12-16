@@ -132,7 +132,7 @@ impl DesktopLayer {
         let layer = Rc::new_cyclic(|me: &Weak<DesktopLayer>| DesktopLayer {
             me: me.clone(),
             // FormBorderStyle.None, ShowInTaskbar = false, WS_EX_TOOLWINDOW | WS_EX_LAYERED.
-            base: ControlBase::new_form(me.clone(), CreateParams::layered_tool()),
+            base: ControlBase::new_form(me.clone(), CreateParams::desktop_tool()),
             app: Rc::downgrade(app),
             screen: RefCell::new(screen),
             surface: RefCell::new(None),
@@ -146,6 +146,9 @@ impl DesktopLayer {
             input: LayerInputState::new(),
         });
         layer.base.set_show_without_activation(true);
+        layer.base.set_activate_on_press(true);
+        // Owned, as a WinForms form with no taskbar button is: see forms::app::taskbar_owner.
+        layer.base.set_owner(crate::forms::app::taskbar_owner());
         // StartPosition = Manual, Bounds = screen.Bounds.
         layer.base.set_bounds(bounds);
         let w = layer.me.clone();
