@@ -376,7 +376,7 @@ dependencies = [
 
 [[package]]
 name = "shelves"
-version = "1.2.3"
+version = "1.3.0"
 dependencies = [
  "chrono",
  "embed-resource",
@@ -390,7 +390,7 @@ dependencies = [
 
 [[package]]
 name = "shelves-core"
-version = "1.2.3"
+version = "1.3.0"
 dependencies = [
  "chrono",
  "roxmltree",

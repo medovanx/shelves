@@ -3,7 +3,7 @@
 All notable changes to Shelves are listed here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and versions follow [Semantic Versioning](https://semver.org/).
 
-## [Unreleased]
+## [1.3.0] - 2026-12-16
 
 ### Changed
 - Shelves is rewritten in Rust. Nothing is meant to work differently: shelves, the desktop Shelves draws, menus, settings and updates behave as before, and your layout, settings and snapshots in `%APPDATA%\Shelves` carry over as they are.
